@@ -58,14 +58,26 @@ Seluruh persistensi dijalankan menggunakan **1 file Hardcoded Mock DB** ([databa
 
 ## Tutorial Install dari 0 Sampai Run
 
-### Prasyarat
+### 0. Prasyarat & Persiapan Lingkungan
 
-Pastikan perangkat Anda sudah terpasang:
+Sebelum melakukan `git clone`, pastikan lingkungan kerja di komputer Anda sudah siap:
 
-- **Node.js `>= 20`** (`node -v`) dan **npm** (`npm -v`)
-- **Git** (`git --version`)
+| Kebutuhan | Versi / Syarat Minimum | Keterangan & Cara Pasang Jika Belum Ada |
+|---|---|---|
+| **Node.js** | `>= 20.0.0` (LTS disarankan) | Runtime JavaScript server & tooling frontend. Unduh di [nodejs.org](https://nodejs.org/) |
+| **npm** | `>= 9.0.0` | Package manager monorepo (otomatis terpasang saat install Node.js) |
+| **Git** | `>= 2.30` | Mengunduh repositori dari GitHub. Unduh di [git-scm.com](https://git-scm.com/) |
+| **Browser Modern** | Chrome / Edge / Firefox terbaru | Mendukung CSS `backdrop-filter`, animated WebP, serta viewport 390px & 1280px |
+| **Ketersediaan Port** | `5173`, `3000`, `4000` | Pastikan ketiga port lokal ini tidak sedang dipakai aplikasi lain |
+| **Database / Docker / `.env`** | **Tidak diperlukan** | Persistensi berjalan di 1 file `database/flop-mock-db.ts` tanpa Docker/PostgreSQL/Redis |
 
-*(Tidak memerlukan Docker, PostgreSQL, Redis, atau konfigurasi `.env` database terpisah.)*
+Cek cepat semua versi alat di terminal (klik ikon **clipboard** sekali untuk menyalin):
+
+```bash
+node -v && npm -v && git --version
+```
+
+> Jika salah satu perintah di atas mengembalikan *"command not found"* atau versi Node.js masih di bawah `v20`, install/perbarui Node.js LTS & Git terlebih dahulu lalu buka ulang terminal Anda.
 
 ### 1. Clone, Install & Jalankan (1x Copy)
 
