@@ -1,0 +1,168 @@
+{
+  "info": {
+    "name": "FLOP Full Enterprise Roadmap Collection (Kelompok 04)",
+    "_postman_id": "f4a21c09-4e13-4f88-a9b0-040404040404",
+    "description": "Koleksi pengujian lengkap untuk Gateway, Auth, 4 Payment Rails, Idempotency 4 Lapis, Outbox/Kafka DLQ, B2B Merchant, dan ArusModal UU PDP.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000/api/v1" },
+    { "key": "token", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "0. Health & Auth",
+      "item": [
+        {
+          "name": "GET Health",
+          "request": { "method": "GET", "url": "{{baseUrl}}/health" }
+        },
+        {
+          "name": "POST Login Budi UMKM",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"username\":\"budi\",\"password\":\"password123\"}" },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        {
+          "name": "POST KYC Verify (Adapter ACL)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\"full_name\":\"Budi Santoso\",\"nik_last4\":\"0002\",\"document_type\":\"KTP\",\"document_ref\":\"KTP-002\"}" },
+            "url": "{{baseUrl}}/kyc/verify"
+          }
+        }
+      ]
+    },
+    {
+      "name": "1. Multi-Rail Payments & Idempotency",
+      "item": [
+        {
+          "name": "POST Transfer Internal",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Idempotency-Key", "value": "pm-transfer-001" }
+            ],
+            "body": { "mode": "raw", "raw": "{\"rail_type\":\"INTERNAL\",\"recipient_code\":\"andi\",\"amount\":25000,\"description\":\"Uji Postman\"}" },
+            "url": "{{baseUrl}}/transfers"
+          }
+        },
+        {
+          "name": "POST BI-FAST [TIMEOUT] -> 202 PENDING_BANK",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Idempotency-Key", "value": "pm-bifast-to-001" }
+            ],
+            "body": { "mode": "raw", "raw": "{\"rail_type\":\"BI_FAST\",\"bank_code\":\"BCA\",\"account_number\":\"5420019283\",\"amount\":15000,\"description\":\"Uji [TIMEOUT]\"}" },
+            "url": "{{baseUrl}}/transfers"
+          }
+        },
+        {
+          "name": "POST QRIS Pay",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Idempotency-Key", "value": "pm-qris-001" }
+            ],
+            "body": { "mode": "raw", "raw": "{\"qr_string\":\"ID.CO.FLOP.QRIS.KOPINUSANTARA.002\",\"amount\":60000}" },
+            "url": "{{baseUrl}}/qris/pay"
+          }
+        },
+        {
+          "name": "POST VA Generate (B2B API Key)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-API-Key", "value": "flp_live_demo_merchant_89af" }
+            ],
+            "body": { "mode": "raw", "raw": "{\"purpose\":\"MERCHANT_PAYMENT\",\"expected_amount\":120000,\"bank_code\":\"MANDIRI\"}" },
+            "url": "{{baseUrl}}/va/generate"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. ArusModal UU PDP & Mitra OJK",
+      "item": [
+        {
+          "name": "GET Eligibility",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/arusmodal/eligibility"
+          }
+        },
+        {
+          "name": "POST Grant Consent UU PDP",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\"partner_name\":\"PT BPR Sejahtera Mandiri (Berizin OJK)\",\"agreed\":true}" },
+            "url": "{{baseUrl}}/consents"
+          }
+        },
+        {
+          "name": "POST Apply ArusModal",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Idempotency-Key", "value": "pm-arm-001" }
+            ],
+            "body": { "mode": "raw", "raw": "{\"requested_amount\":6000000,\"tenor_months\":3,\"purpose\":\"Stok bahan kopi\",\"monthly_revenue\":15000000,\"monthly_expense\":9000000}" },
+            "url": "{{baseUrl}}/arusmodal/applications"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Ops Reconciliation, Inquiry & DLQ Replay",
+      "item": [
+        {
+          "name": "POST Inquiry Worker Trigger",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/ops/inquiry/trigger"
+          }
+        },
+        {
+          "name": "POST Reconciliation Run",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/ops/reconciliation/run"
+          }
+        },
+        {
+          "name": "GET Kafka DLQ",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/ops/dlq"
+          }
+        }
+      ]
+    }
+  ]
+}
+

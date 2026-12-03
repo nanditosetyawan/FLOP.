@@ -1,0 +1,20 @@
+{
+  "name": "flop-enterprise-integration",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "FLOP & ArusModal Full Enterprise Integration Roadmap Implementation (Kelompok 04)",
+  "scripts": {
+    "install:all": "npm install && npm --prefix flop-external-mocks install && npm --prefix flop-payment-api install && npm --prefix flop-client install",
+    "dev:mocks": "npm --prefix flop-external-mocks run dev",
+    "dev:api": "npm --prefix flop-payment-api run dev",
+    "dev:client": "npm --prefix flop-client run dev",
+    "dev": "node scripts/run-all.mjs",
+    "build": "npm --prefix flop-external-mocks run build && npm --prefix flop-payment-api run build && npm --prefix flop-client run build",
+    "test:unit": "npm --prefix flop-payment-api test",
+    "test:chaos": "node scripts/test-4layer-idempotency-chaos.js",
+    "verify:db": "npx --prefix flop-payment-api tsx database/verify-consistency.ts"
+  },
+  "devDependencies": {}
+}
+

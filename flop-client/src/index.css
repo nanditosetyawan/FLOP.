@@ -1,0 +1,192 @@
+@import "tailwindcss";
+
+:root {
+  /* Core brand tokens from design.md (Punkwebdesign) */
+  --brand-canvas: #0E232F;
+  --brand-surface-alt: #FBEAE1;
+  --brand-primary: #F23A50;
+  --brand-crimson: #D91E36;
+  --brand-crimson-deep: #C80D23;
+  --brand-accent-slate: #2F4858;
+  --brand-coral-light: #FF6B7D;
+  --brand-ink-white: #FFFFFF;
+  --brand-body-warm: #F7F6F3;
+
+  /* Light workspace & mobile app tokens (high-contrast WCAG AA verified) */
+  --bg-page: #F9FAFB;
+  --bg-surface: #FFFFFF;
+  --bg-surface-alt: #FBEAE1;
+  --bg-surface-subtle: #F3F4F6;
+  --text-primary: #0E232F;
+  --text-muted: #4B5563;
+  --text-accent: #C80D23;
+  --border-subtle: #D1D5DB;
+  --border-strong: #64748B;
+
+  --btn-primary-bg: #0E232F;
+  --btn-primary-fg: #FFFFFF;
+  --btn-accent-bg: #D91E36;
+  --btn-accent-fg: #FFFFFF;
+  --btn-secondary-bg: #FFFFFF;
+  --btn-secondary-fg: #0E232F;
+
+  --focus-ring: #F23A50;
+  --header-glass-bg: rgba(255, 255, 255, 0.78);
+
+  /* 5 official semantic status badges (WCAG AA >= 4.5:1) */
+  --status-completed-bg: #ECFDF5;
+  --status-completed-fg: #065F46;
+  --status-completed-border: #059669;
+
+  --status-pending-bg: #FFFBEB;
+  --status-pending-fg: #92400E;
+  --status-pending-border: #D97706;
+
+  --status-failed-bg: #FEF2F2;
+  --status-failed-fg: #991B1B;
+  --status-failed-border: #DC2626;
+
+  --status-reversed-bg: #F1F5F9;
+  --status-reversed-fg: #1E293B;
+  --status-reversed-border: #475569;
+
+  /* Motion tokens */
+  --ease-fluid: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+html[data-theme="dark"] {
+  --bg-page: #08151D;
+  --bg-surface: #0E232F;
+  --bg-surface-alt: #163242;
+  --bg-surface-subtle: #1A3A4D;
+  --text-primary: #FFFFFF;
+  --text-muted: #CBD5E1;
+  --text-accent: #FF6B7D;
+  --border-subtle: #2B485A;
+  --border-strong: #5E8399;
+
+  --btn-primary-bg: #F23A50;
+  --btn-primary-fg: #0B0B0C;
+  --btn-accent-bg: #FBEAE1;
+  --btn-accent-fg: #0E232F;
+  --btn-secondary-bg: #163242;
+  --btn-secondary-fg: #FFFFFF;
+  --header-glass-bg: rgba(14, 35, 47, 0.76);
+
+  --status-completed-bg: #064E3B;
+  --status-completed-fg: #ECFDF5;
+  --status-completed-border: #34D399;
+
+  --status-pending-bg: #78350F;
+  --status-pending-fg: #FEF3C7;
+  --status-pending-border: #FBBF24;
+
+  --status-failed-bg: #7F1D1D;
+  --status-failed-fg: #FEE2E2;
+  --status-failed-border: #F87171;
+
+  --status-reversed-bg: #1E293B;
+  --status-reversed-fg: #F1F5F9;
+  --status-reversed-border: #94A3B8;
+}
+
+@layer base {
+  html,
+  body {
+    font-family: "Lexend", ui-sans-serif, system-ui, -apple-system, sans-serif;
+    background-color: var(--bg-page);
+    color: var(--text-primary);
+    margin: 0;
+    padding: 0;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
+  }
+
+  /* Antislop R-39: pointer cursor on interactive elements, not-allowed on disabled */
+  a[href],
+  button:not(:disabled),
+  summary,
+  select:not(:disabled),
+  input[type="checkbox"]:not(:disabled),
+  input[type="radio"]:not(:disabled),
+  label[for],
+  [role="button"]:not([aria-disabled="true"]),
+  [role="tab"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  select:disabled,
+  input:disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+
+  /* Antislop R-32: high-contrast visible focus indicator across both themes */
+  :where(a, button, input, select, textarea, [tabindex]):focus-visible {
+    outline: 3px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+}
+
+.font-mono-code {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.tabular-nums-idr {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Design.md button geometry (2px radius, sharp tactile press, zero box-shadow) */
+.btn-flop {
+  border-radius: 2px;
+  min-height: 44px;
+  font-weight: 700;
+  transition: transform 120ms var(--ease-standard), background-color 150ms var(--ease-standard), border-color 150ms var(--ease-standard);
+}
+
+.btn-flop:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+/* Hybrid Viewport Mode A Mobile Frame Containment (mobile view.md Section 2.2) */
+.flop-mobile-frame {
+  position: relative;
+  width: 390px;
+  height: min(844px, calc(100dvh - 116px));
+  transform: translateZ(0);
+  contain: layout paint;
+  overflow: hidden;
+  border: 2px solid var(--border-strong);
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  display: flex;
+  flex-direction: column;
+}
+
+@media (max-width: 767px) {
+  .flop-mobile-frame {
+    width: 100%;
+    height: auto;
+    min-height: calc(100dvh - 64px);
+    border-left: none;
+    border-right: none;
+    border-top: none;
+    overflow: visible;
+    contain: none;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+

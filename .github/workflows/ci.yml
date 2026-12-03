@@ -1,0 +1,35 @@
+name: FLOP Full Roadmap CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  verify-stack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install dependencies
+        run: |
+          npm --prefix flop-external-mocks ci || npm --prefix flop-external-mocks install
+          npm --prefix flop-payment-api ci || npm --prefix flop-payment-api install
+          npm --prefix flop-client ci || npm --prefix flop-client install
+
+      - name: Build all packages (typecheck + bundle)
+        run: |
+          npm --prefix flop-external-mocks run build
+          npm --prefix flop-payment-api run build
+          npm --prefix flop-client run build
+
+      - name: Run unit & integration tests
+        run: npm --prefix flop-payment-api test
+
+      - name: Verify Mock DB consistency invariants
+        run: npx --prefix flop-payment-api tsx database/verify-consistency.ts
+

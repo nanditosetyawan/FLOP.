@@ -1,0 +1,66 @@
+_format_version: "3.0"
+_transform: true
+
+services:
+  - name: flop-payment-api-service
+    url: http://host.docker.internal:3000
+    routes:
+      - name: flop-v1-api
+        paths:
+          - /api/v1
+        strip_path: false
+      - name: flop-v1-docs
+        paths:
+          - /api/v1/docs
+        strip_path: false
+
+consumers:
+  - username: retail-mobile-app
+    custom_id: consumer-retail-01
+  - username: merchant-kopi-b2b
+    custom_id: MRC001
+    keyauth_credentials:
+      - key: flp_live_demo_merchant_key_placeholder
+
+plugins:
+  - name: cors
+    config:
+      origins:
+        - "http://localhost:5173"
+        - "http://localhost:4173"
+      methods:
+        - GET
+        - POST
+        - PUT
+        - PATCH
+        - DELETE
+        - OPTIONS
+      headers:
+        - Authorization
+        - Content-Type
+        - Idempotency-Key
+        - X-Correlation-ID
+        - X-API-Key
+      exposed_headers:
+        - X-Correlation-ID
+        - X-Idempotency-Replayed
+        - X-RateLimit-Limit
+        - X-RateLimit-Remaining
+      credentials: true
+      max_age: 3600
+  - name: correlation-id
+    config:
+      header_name: X-Correlation-ID
+      generator: uuid#counter
+      echo_downstream: true
+  - name: rate-limiting
+    config:
+      minute: 120
+      policy: local
+      fault_tolerant: true
+      hide_client_headers: false
+  - name: request-size-limiting
+    config:
+      allowed_payload_size: 2
+      size_unit: megabytes
+
